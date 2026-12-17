@@ -46,8 +46,7 @@ class AppConfig:
                     'name': 'level',      # 数据点名称
                     'data_type': 'float32',  # 数据类型
                     'word_order': 'ABCD',    # 字序改为ABCD（大端）
-                    'scale_factor': 1000,    # 缩放因子
-                    'offset': 4.20,           # 偏移量：计算 (4.2 - raw_value) * 1000
+                    'scale_factor': 1000,    # 主变量已是液位高度(m)，乘以1000转为mm
                     'unit': 'mm',           # 单位
                     'min_value': 0.0,       # 最小值
                     'max_value': 10000.0,   # 最大值
@@ -73,8 +72,7 @@ class AppConfig:
                     'name': 'level',      # 数据点名称
                     'data_type': 'float32',  # 数据类型
                     'word_order': 'ABCD',    # 字序改为ABCD
-                    'scale_factor': 1000,    # 缩放因子
-                    'offset': 4.019,           # 偏移量：计算 (4.0 - raw_value) * 1000
+                    'scale_factor': 1000,    # 主变量已是液位高度(m)，乘以1000转为mm
                     'unit': 'mm',           # 单位
                     'min_value': 0.0,       # 最小值
                     'max_value': 10000.0,   # 最大值
@@ -88,8 +86,8 @@ class AppConfig:
         },
         # 第三个雷达物位计（现场设备，从站地址 0x03）
         # 协议依据《物位计RS485通讯协议20250214》：9600 8N1、功能码03、
-        # 主变量 0x0000 = 距离(float, 大端, 2个寄存器)，从机地址范围 1-247。
-        # 配置与上面两台雷达一致，只有 offset 是 3 号罐的安装高度。
+        # 主变量 0x0000 = 液位高度(float, 大端, 2个寄存器，单位m)，从机地址范围 1-247。
+        # 配置与上面两台雷达一致。
         {
             'id': 7,                      # id 只需唯一：3-6 已被下面禁用的示例占用
             'name': 'radar_level_3',
@@ -103,8 +101,7 @@ class AppConfig:
                     'name': 'level',
                     'data_type': 'float32',
                     'word_order': 'ABCD',    # 大端
-                    'scale_factor': 1000,
-                    'offset': 4.398,         # 3号罐安装高度：液位(mm)=(4.398-距离)*1000
+                    'scale_factor': 1000,    # 主变量已是液位高度(m)，乘以1000转为mm
                     'unit': 'mm',
                     'min_value': 0.0,
                     'max_value': 10000.0,

@@ -92,15 +92,13 @@ class ModbusGateway:
                 processor_type = data_point.get('data_type', 'default')
                 scale_factor = data_point.get('scale_factor', 1)
                 word_order = data_point.get('word_order', 'ABCD')
-                offset = data_point.get('offset', 0.0)  # 获取偏移量，默认为0.0
                 
                 try:
                     if processor_type == 'float32':
                         processor = self.factory.create_data_processor(
                             processor_type, 
                             scale_factor=scale_factor,
-                            word_order=word_order,
-                            offset=offset  # 传递偏移量参数
+                            word_order=word_order
                         )
                     elif processor_type == 'uint16':
                         # uint16处理器使用byte_order参数
@@ -116,7 +114,7 @@ class ModbusGateway:
                     self.data_processors[sensor_id][data_point_name] = processor
                     
                     # 调试：打印处理器类型和偏移量
-                    info(f"传感器 {sensor_config['name']}.{data_point_name} 初始化: 类型={processor_type}, 字序={word_order}, 缩放={scale_factor}, 偏移={offset}, 处理器类型={type(processor)}")
+                    info(f"传感器 {sensor_config['name']}.{data_point_name} 初始化: 类型={processor_type}, 字序={word_order}, 缩放={scale_factor}, 处理器类型={type(processor)}")
                     
                     # 检查处理器是否有必需的方法
                     if not hasattr(processor, 'validate_data'):

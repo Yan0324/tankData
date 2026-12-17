@@ -11,12 +11,11 @@ from core.interfaces import IDataProcessor
 
 
 class Float32DataProcessor(IDataProcessor):
-    """IEEE 754 32位浮点数处理器 - 支持6种字序和偏移计算"""
+    """IEEE 754 32位浮点数处理器 - 主变量直接为液位高度，支持多种字序"""
     
-    def __init__(self, scale_factor=1000, word_order='ABCD', offset=0.0):
+    def __init__(self, scale_factor=1000, word_order='ABCD'):
         self.scale_factor = scale_factor
         self.word_order = word_order.upper()  # 转换为大写
-        self.offset = offset  # 偏移量：计算 (offset - raw_value) * scale_factor
         self._last_valid_data = None
         self._error_count = 0
         self._max_errors = 3
@@ -46,12 +45,9 @@ class Float32DataProcessor(IDataProcessor):
                 # print(f"调试: 字序={self.word_order}, 组合值=0x{combined:08X}")
                 # print(f"调试: 解码浮点数={float_value}")
                 
-                # 应用偏移计算：计算 (offset - raw_value) * scale_factor
-                # 例如：第一个传感器 offset=4.2，第二个传感器 offset=4.0
-                offset_value = self.offset - float_value
-                
-                # 应用缩放因子转换为整数
-                processed_value = int(round(offset_value * self.scale_factor))
+                # 主变量直接就是液位高度(米)，不再用安装高度减测距
+                # 仅应用缩放因子换算为整数(毫米)，例如 scale_factor=1000
+                processed_value = int(round(float_value * self.scale_factor))
                 
                 # 将整数拆分为高16位和低16位
                 low_word_result = processed_value & 0xFFFF
@@ -59,7 +55,7 @@ class Float32DataProcessor(IDataProcessor):
                 
                 # 检查数据范围
                 in_range = True
-                display_value = float_value
+                display_value = processed_value
                 
                 processed_data = {
                     'raw_value': float_value,           # 原始浮点数值
